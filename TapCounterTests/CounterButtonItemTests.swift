@@ -15,19 +15,38 @@ final class CounterButtonItemTests: XCTestCase {
     }
 
     func testDecrement() {
-        var item = CounterButtonItem(name: "Pushups", displayCount: 5)
+        var item = CounterButtonItem(name: "Pushups", displayCount: 5, allowsCountingDown: true)
         item.decrement()
         XCTAssertEqual(item.displayCount, 4)
     }
 
+    func testDecrementIgnoredWhenCountingDownDisabled() {
+        var item = CounterButtonItem(name: "Pushups", displayCount: 5)
+        item.decrement()
+        XCTAssertEqual(item.displayCount, 5)
+    }
+
+    func testDecrementStopsAtZeroWithoutNegativeCounts() {
+        var item = CounterButtonItem(name: "Pushups", displayCount: 0, allowsCountingDown: true)
+        item.decrement()
+        XCTAssertEqual(item.displayCount, 0)
+    }
+
     func testDecrementCanGoNegative() {
-        var item = CounterButtonItem(name: "Score", displayCount: 0)
+        var item = CounterButtonItem(name: "Score", displayCount: 0, allowsCountingDown: true, allowsNegativeCounts: true)
         item.decrement()
         XCTAssertEqual(item.displayCount, -1)
     }
 
-    func testDoubleTapZeroesThenRestores() {
+    func testToggleZeroIgnoredWhenDisabled() {
         var item = CounterButtonItem(name: "Laps", displayCount: 7)
+        item.toggleZero()
+        XCTAssertEqual(item.displayCount, 7)
+        XCTAssertFalse(item.isZeroed)
+    }
+
+    func testToggleZeroZeroesThenRestores() {
+        var item = CounterButtonItem(name: "Laps", displayCount: 7, allowsZeroingToggle: true)
 
         item.toggleZero()
         XCTAssertEqual(item.displayCount, 0)
@@ -39,24 +58,21 @@ final class CounterButtonItemTests: XCTestCase {
         XCTAssertFalse(item.isZeroed)
     }
 
-    func testDoubleTapAlternatesAcrossMultipleCycles() {
-        var item = CounterButtonItem(name: "Laps", displayCount: 3)
+    func testIncrementWhileZeroedCancelsRestore() {
+        var item = CounterButtonItem(name: "Laps", displayCount: 3, allowsZeroingToggle: true)
 
         item.toggleZero() // zero -> 0 (saved 3)
-        item.increment()  // 1 (still counts up while zeroed)
-        item.toggleZero() // restore -> 3 (the value from before zeroing)
-        XCTAssertEqual(item.displayCount, 3)
+        item.increment()  // 1, and no longer zeroed
+        XCTAssertEqual(item.displayCount, 1)
         XCTAssertFalse(item.isZeroed)
 
-        item.increment()  // 4
-        item.toggleZero() // zero -> 0 (saved 4)
+        item.toggleZero() // zero again -> 0 (saved 1)
         XCTAssertEqual(item.displayCount, 0)
-        XCTAssertEqual(item.savedValue, 4)
+        XCTAssertEqual(item.savedValue, 1)
         XCTAssertTrue(item.isZeroed)
 
-        item.toggleZero() // restore -> 4
-        XCTAssertEqual(item.displayCount, 4)
+        item.toggleZero() // restore -> 1
+        XCTAssertEqual(item.displayCount, 1)
         XCTAssertFalse(item.isZeroed)
     }
 }
-

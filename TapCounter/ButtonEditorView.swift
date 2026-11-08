@@ -28,7 +28,7 @@ struct ButtonEditorView: View {
     private var canSave: Bool {
         let maybeName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !maybeName.isEmpty else { return false }
-        return !hasExistingName( maybeName ) || item == nil
+        return !hasExistingName( maybeName )
     }
 
     var body: some View {
@@ -114,8 +114,10 @@ struct ButtonEditorView: View {
         dismiss()
     }
 
+    /// True if another button already uses this name. The button being edited
+    /// is excluded so it can be saved without renaming.
     func hasExistingName(_ newName: String) -> Bool {
-        return store.buttons.contains { $0.name == newName }
+        return store.buttons.contains { $0.name == newName && $0.id != item?.id }
     }
 }
 

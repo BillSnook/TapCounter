@@ -44,6 +44,18 @@ final class CounterStore {
         buttons[index] = item
     }
 
+    /// Applies editor changes to the current stored copy of a button, so events
+    /// synced from the other device while the editor was open are preserved.
+    /// Pass nil for `displayCount` to keep the stored count unchanged.
+    func editButton(id: UUID, name: String, displayCount: Int?, resetsDaily: Bool,
+                    allowsCountingDown: Bool, allowsNegativeCounts: Bool, allowsZeroingToggle: Bool) {
+        guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
+        let current = buttons[index]
+        buttons[index].update(name: name, tapCount: current.tapCount, displayCount: displayCount ?? current.displayCount,
+                              resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown,
+                              allowsNegativeCounts: allowsNegativeCounts, allowsZeroingToggle: allowsZeroingToggle)
+    }
+
     func deleteButtons(at offsets: IndexSet) {
         buttons.remove(atOffsets: offsets)
         print("CounterStore deleteButtons, saveAndSync")

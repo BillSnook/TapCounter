@@ -102,9 +102,10 @@ struct ButtonEditorView: View {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return }  // TODO: Mark name field as required
 
-        if var existing = item {
-            existing.update(name: trimmedName, tapCount: existing.tapCount, displayCount: displayCount, resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown, allowsNegativeCounts: allowsNegativeCounts, allowsZeroingToggle: allowsZeroingToggle)
-            store.updateButton(existing)
+        if let item {
+            // Only apply the count if the user changed it, so taps synced in while editing aren't rolled back.
+            let changedCount = displayCount == item.displayCount ? nil : displayCount
+            store.editButton(id: item.id, name: trimmedName, displayCount: changedCount, resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown, allowsNegativeCounts: allowsNegativeCounts, allowsZeroingToggle: allowsZeroingToggle)
         } else {
             guard !hasExistingName(trimmedName) else { return }  // TODO: Mark name field as duplicate
             let newButton = CounterButtonItem(name: trimmedName, displayCount: displayCount, resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown, allowsNegativeCounts: allowsNegativeCounts, allowsZeroingToggle: allowsZeroingToggle)

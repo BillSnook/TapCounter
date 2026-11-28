@@ -70,9 +70,12 @@ final class CounterStore {
 
     
 // MARK: - Tap management
+    // Each tap first applies any pending daily reset, so the first tap after midnight
+    // starts the new day even if checkEvents() hasn't run since (app stayed active).
 
     func increment(id: UUID) {
         guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
+        _ = buttons[index].dailyReset()
         buttons[index].increment()
         print("\nCounterStore increment, saveAndSync")
         saveAndSync()
@@ -80,6 +83,7 @@ final class CounterStore {
 
     func decrement(id: UUID) {
         guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
+        _ = buttons[index].dailyReset()
         buttons[index].decrement()
         print("\nCounterStore decrement, saveAndSync")
         saveAndSync()
@@ -87,6 +91,7 @@ final class CounterStore {
 
     func toggleZero(id: UUID) {
         guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
+        _ = buttons[index].dailyReset()
         buttons[index].toggleZero()
         print("\nCounterStore toggleZero, saveAndSync")
         saveAndSync()

@@ -50,6 +50,27 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
         self.allowsZeroingToggle = allowsZeroingToggle
     }
 
+    /// Custom decoding so files and sync payloads written by older builds still load.
+    /// Only `id` and `name` are required; any other missing key keeps its property default.
+    /// Add new stored properties here with `decodeIfPresent` so they don't break decoding.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        tapCount = try container.decodeIfPresent(Int.self, forKey: .tapCount) ?? 0
+        displayCount = try container.decodeIfPresent(Int.self, forKey: .displayCount) ?? 0
+
+        // All stored properties are initialized at this point, so the defaults can be read from self.
+        lastEventDate = try container.decodeIfPresent(Date.self, forKey: .lastEventDate) ?? lastEventDate
+        events = try container.decodeIfPresent([TapEvent].self, forKey: .events) ?? events
+        resetsDaily = try container.decodeIfPresent(Bool.self, forKey: .resetsDaily) ?? resetsDaily
+        allowsCountingDown = try container.decodeIfPresent(Bool.self, forKey: .allowsCountingDown) ?? allowsCountingDown
+        allowsNegativeCounts = try container.decodeIfPresent(Bool.self, forKey: .allowsNegativeCounts) ?? allowsNegativeCounts
+        allowsZeroingToggle = try container.decodeIfPresent(Bool.self, forKey: .allowsZeroingToggle) ?? allowsZeroingToggle
+        savedValue = try container.decodeIfPresent(Int.self, forKey: .savedValue) ?? savedValue
+        isZeroed = try container.decodeIfPresent(Bool.self, forKey: .isZeroed) ?? isZeroed
+    }
+
 // MARK: - Cleanup events
     // Return true if any were removed due to age
     mutating func expiredEvents(_ retentionDays: Int = 6) -> Bool {
@@ -68,8 +89,8 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
     }
 
     // Ensure new day starts at zero count if needed
-    mutating func dailyReset() -> Bool {
-        let cutoff = cutoffDate(0)  // A date at last midnight
+    mutating func dailyReset(_ fromDate: Date = Date()) -> Bool {
+        let cutoff = cutoffDate(0, fromDate)  // A date at last midnight
                                     // If lastEventDate is before this date, we signal a daily reset is happening
         print("  CounterButtonItem dailyReset, cutoff is \(formatDate(cutoff)), lastEventDate is \(formatDate(lastEventDate)), \(lastEventDate < cutoff ? "" : "not ")before cutoff")
         guard resetsDaily, lastEventDate < cutoff else { return false }
@@ -80,9 +101,9 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
         return true
     }
 
-    func cutoffDate(_ daysAgo: Int = 7) -> Date {    // Return days ago midnight as Date
+    func cutoffDate(_ daysAgo: Int = 7, _ fromDate: Date = Date()) -> Date {    // Return days ago midnight as Date
         let calendar = Calendar.current
-        return calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: Date())) ?? Date()
+        return calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: fromDate)) ?? Date()
     }
 
 //  MARK: - Button editing

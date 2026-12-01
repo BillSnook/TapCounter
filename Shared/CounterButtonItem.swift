@@ -90,10 +90,11 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
 
     // Ensure new day starts at zero count if needed
     mutating func dailyReset(_ fromDate: Date = Date()) -> Bool {
+        guard resetsDaily else { return false }
         let cutoff = cutoffDate(0, fromDate)  // A date at last midnight
                                     // If lastEventDate is before this date, we signal a daily reset is happening
         print("  CounterButtonItem dailyReset, cutoff is \(formatDate(cutoff)), lastEventDate is \(formatDate(lastEventDate)), \(lastEventDate < cutoff ? "" : "not ")before cutoff")
-        guard resetsDaily, lastEventDate < cutoff else { return false }
+        guard lastEventDate < cutoff else { return false }
 
         displayCount = 0        // This if before the first tap of the day
         append(0, cutoff)       // Event marks that daily reset has occurred, uses last midnight as timestamp

@@ -64,7 +64,7 @@ rather than checked in, so it never goes stale relative to `project.yml`.
    xcodegen generate
    ```
 3. Open `TapCounter.xcodeproj` in Xcode. Signing is already configured
-   (development team `JXXDAFT8NW`, automatic signing) — bundle IDs are
+   (development team `D84KDEPN2N`, automatic signing) — bundle IDs are
    `com.billsnook.TapCounter` and friends; change the `bundleIdPrefix` in
    `project.yml` and re-run `xcodegen generate` if you'd rather use your own.
 4. Run the **TapCounter** scheme on an iPhone (simulator or device). To try
@@ -78,7 +78,7 @@ picks up folder contents automatically, so you generally don't need to touch
 
 **Heads up:** `xcodegen generate` rebuilds `TapCounter.xcodeproj` from
 `project.yml` every time, so anything you changed only in Xcode's UI and not
-in `project.yml` gets reset. The development team (`JXXDAFT8NW`) is checked
+in `project.yml` gets reset. The development team (`D84KDEPN2N`) is checked
 into `project.yml` now (`DEVELOPMENT_TEAM` / `CODE_SIGN_STYLE: Automatic` in
 the base settings), so regenerating won't wipe signing anymore — but any
 other Xcode-only tweak (capabilities, custom build settings, etc.) still

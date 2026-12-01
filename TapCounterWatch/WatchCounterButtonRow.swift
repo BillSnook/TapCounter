@@ -25,7 +25,7 @@ struct WatchCounterButtonRow: View {
                 Text("Today")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                    .foregroundStyle(.opacity(0))   // Hide it, used as placeholder for now to center count
+                    .hidden()  // Hide it, used as placeholder for now to center count
                     .frame(width: 45)
                 Spacer(minLength: 2)
                 Text("\(item.displayCount)")

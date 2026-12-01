@@ -26,8 +26,7 @@ final class CounterStore {
 //    private var doNotSync = false
 
     init(filename: String = "counters.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        self.fileURL = documents.appendingPathComponent(filename)
+        self.fileURL = URL.documentsDirectory.appendingPathComponent(filename)
 
         loadFromFile()      // Restore buttons list from last-saved file, if any
         print("CounterStore init, loaded \(buttons.count) buttons from file, v2.0")
@@ -114,7 +113,7 @@ final class CounterStore {
         }
     }
 
-    func showButtons(_ desc: String = "", showEventListToo: Bool = true) {
+    func showButtons(_ desc: String = "", showEventListToo: Bool = false) {
         print("  showButtons, \(desc.isEmpty ? "" : "\(desc), ")\(buttons.count) buttons")
         for button in buttons {
             showButtonEvents(button, showEventListToo)

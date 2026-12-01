@@ -64,7 +64,7 @@ final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
         // so a newly installed watch app has something to show right away.
         if activationState == .activated {
             print("Session activated") //, sending \(store.buttons.count) store.buttons to Watch at \(formatDate())")
-//            send(store.buttons)
+            send(store.buttons)
         } else {
             print("Session is \(activationState == .inactive ? "inactive" : "not activated") at \(formatDate())")
         }

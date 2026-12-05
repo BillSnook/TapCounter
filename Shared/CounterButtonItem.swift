@@ -11,8 +11,8 @@ import Foundation
 let dateFormatter = DateFormatter()
 
 func formatDate(_ thisDate: Date = Date())-> String {
-    dateFormatter.locale = Locale(identifier: "en_US")
-    dateFormatter.setLocalizedDateFormatFromTemplate("EEE h:mm:SS")
+//    dateFormatter.locale = Locale(identifier: "en_US")
+    dateFormatter.setLocalizedDateFormatFromTemplate("EEE h:mm:SSSS")
     return dateFormatter.string(from: thisDate)
 }
 
@@ -34,6 +34,7 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
     private(set) var allowsCountingDown: Bool = true    // If true, counting down is supported
     private(set) var allowsNegativeCounts: Bool = false // If true, counts can go below 0
     private(set) var allowsZeroingToggle: Bool = true   // If true, count resets to 0 or saved previous value
+
     private(set) var savedValue: Int = 0    // The count before the last "zero" toggle,
     private(set) var isZeroed: Bool = false // True while the button is showing a zeroed-out value.
 

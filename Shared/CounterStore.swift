@@ -29,7 +29,7 @@ final class CounterStore {
         self.fileURL = URL.documentsDirectory.appendingPathComponent(filename)
 
         loadFromFile()      // Restore buttons list from last-saved file, if any
-        print("CounterStore init, loaded \(buttons.count) buttons from file, v2.0")
+        print("CounterStore init, loaded \(buttons.count) buttons from file, v2.1")
     }
 
     // MARK: - Button management

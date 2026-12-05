@@ -68,8 +68,10 @@ private struct AppIconImage: View {
     var body: some View {
         Image("ComplicationIcon")
             .resizable()
-            .aspectRatio(contentMode: .fill)
-            .clipShape(ContainerRelativeShape())
+            .scaledToFit()
+            .padding(8)
+            .widgetAccentable()
+//            .clipShape(ContainerRelativeShape())
     }
 }
 

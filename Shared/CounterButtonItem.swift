@@ -2,8 +2,7 @@
 //  CounterButtonItem.swift
 //  TapCounter (Shared)
 //
-//  A single user-created counter button: a name plus a count and timestamp, with
-//  support for the "long press tap to zero / restore" alternating behavior.
+//  A single user-created counter button: a name plus a count and timestamp.
 //
 
 import Foundation
@@ -26,20 +25,16 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
     private(set) var name: String
     private(set) var tapCount: Int
     private(set) var displayCount: Int
-    private(set) var lastEventDate: Date = Date()   // When the count was last changed (inc/dec/zero-toggle).
+    private(set) var lastEventDate: Date = Date()   // When the count was last changed (inc/dec/daily reset).
 
     private(set) var events: [TapEvent] = []
 
     private(set) var resetsDaily: Bool = false          // If true, count starts over at 0 each day
     private(set) var allowsCountingDown: Bool = true    // If true, counting down is supported
     private(set) var allowsNegativeCounts: Bool = false // If true, counts can go below 0
-    private(set) var allowsZeroingToggle: Bool = true   // If true, count resets to 0 or saved previous value
-
-    private(set) var savedValue: Int = 0    // The count before the last "zero" toggle,
-    private(set) var isZeroed: Bool = false // True while the button is showing a zeroed-out value.
 
 
-    init(id: UUID = UUID(), name: String, tapCount: Int = 0, displayCount: Int = 0, resetsDaily: Bool = false, allowsCountingDown: Bool = false, allowsNegativeCounts: Bool = false, allowsZeroingToggle: Bool = false) {
+    init(id: UUID = UUID(), name: String, tapCount: Int = 0, displayCount: Int = 0, resetsDaily: Bool = false, allowsCountingDown: Bool = false, allowsNegativeCounts: Bool = false) {
         self.id = id
         self.name = name
         self.tapCount = tapCount
@@ -48,7 +43,6 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
         self.resetsDaily = resetsDaily
         self.allowsCountingDown = allowsCountingDown
         self.allowsNegativeCounts = allowsNegativeCounts
-        self.allowsZeroingToggle = allowsZeroingToggle
     }
 
     /// Custom decoding so files and sync payloads written by older builds still load.
@@ -67,9 +61,6 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
         resetsDaily = try container.decodeIfPresent(Bool.self, forKey: .resetsDaily) ?? resetsDaily
         allowsCountingDown = try container.decodeIfPresent(Bool.self, forKey: .allowsCountingDown) ?? allowsCountingDown
         allowsNegativeCounts = try container.decodeIfPresent(Bool.self, forKey: .allowsNegativeCounts) ?? allowsNegativeCounts
-        allowsZeroingToggle = try container.decodeIfPresent(Bool.self, forKey: .allowsZeroingToggle) ?? allowsZeroingToggle
-        savedValue = try container.decodeIfPresent(Int.self, forKey: .savedValue) ?? savedValue
-        isZeroed = try container.decodeIfPresent(Bool.self, forKey: .isZeroed) ?? isZeroed
     }
 
 // MARK: - Cleanup events
@@ -111,7 +102,7 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
 //  MARK: - Button editing
     mutating func update(name: String, tapCount: Int, displayCount: Int,
                          resetsDaily: Bool, allowsCountingDown: Bool,
-                         allowsNegativeCounts: Bool, allowsZeroingToggle: Bool) {
+                         allowsNegativeCounts: Bool) {
         self.name = name
         self.tapCount = tapCount
         self.displayCount = displayCount
@@ -119,7 +110,6 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
         self.resetsDaily = resetsDaily
         self.allowsCountingDown = allowsCountingDown
         self.allowsNegativeCounts = allowsNegativeCounts
-        self.allowsZeroingToggle = allowsZeroingToggle
     }
 
     mutating func replaceEvents(_ newEventList: [TapEvent], _ newDisplayCount: Int, _ newLatestDate: Date) {
@@ -138,7 +128,6 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
     //  MARK: - Tap responses
     /// Single tap: increments the count.
     mutating func increment() {
-        isZeroed = false    // This cancels any toggle
         displayCount += 1
         append(1)
     }
@@ -148,28 +137,6 @@ struct CounterButtonItem: Identifiable, Codable, Equatable, Hashable {
         if allowsCountingDown && (allowsNegativeCounts || displayCount > 0) {
             displayCount -= 1
             append(-1)
-        }
-    }
-
-    /// Long press: alternates between zeroing the current value and
-    /// restoring the value that was showing before it was zeroed.
-    mutating func toggleZero() {
-        guard allowsZeroingToggle else { return }
-        if isZeroed {
-            if savedValue != 0 {
-                displayCount = savedValue
-                tapCount = 0
-                append(savedValue)
-            }
-            isZeroed = false
-        } else {
-            if displayCount != 0 {
-                savedValue = displayCount
-                tapCount = savedValue
-                displayCount = 0
-                append(-savedValue)
-                isZeroed = true
-            }
         }
     }
 }

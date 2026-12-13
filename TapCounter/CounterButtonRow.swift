@@ -4,8 +4,7 @@
 //
 //  The functional button itself: name + a prominent count. Gestures:
 //    - tap:         increment
-//    - long press:  decrement
-//    - double tap:  zero the value, or (on the next double tap) restore it
+//    - triple tap:  decrement
 //
 
 import SwiftUI
@@ -22,12 +21,6 @@ struct CounterButtonRow: View {
                 Text(item.name)
                     .font(.headline)
                     .lineLimit(1)
-
-                if item.isZeroed {
-                    Label("Zeroed — long press to restore", systemImage: "arrow.uturn.backward")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
             }
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 4) {
@@ -37,7 +30,7 @@ struct CounterButtonRow: View {
                     .contentTransition(.numericText(value: Double(item.displayCount)))
                     .animation(.snappy, value: item.displayCount)
                     .frame(minWidth: 72, alignment: .trailing)
-                    .foregroundStyle(item.isZeroed ? .secondary : .primary)
+                    .foregroundStyle(.primary)
                 if item.resetsDaily {
                     Text("Today")
                         .font(.caption2)
@@ -70,13 +63,9 @@ struct CounterButtonRow: View {
             store.decrement(id: item.id)
             bump()
         }
-//        .onLongPressGesture(minimumDuration: 0.5) {
-//            store.toggleZero(id: item.id)
-//            bump()
-//        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.name), count \(item.displayCount)")
-        .accessibilityHint("Tap to increment. Triple tap to decrement.") // Long press to zero or restore.")
+        .accessibilityHint("Tap to increment. Triple tap to decrement.")
     }
 
     private func bump() {

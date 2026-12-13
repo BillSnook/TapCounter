@@ -4,8 +4,7 @@
 //
 //  Same gesture behavior as the iPhone row, laid out for a watch screen:
 //    - tap:         increment
-//    - double tap:  decrement
-//    - triple tap:  zero the value, or restore it on the next triple tap
+//    - triple tap:  decrement
 //
 
 import SwiftUI
@@ -33,7 +32,7 @@ struct WatchCounterButtonRow: View {
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(item.displayCount)))
                     .animation(.snappy, value: item.displayCount)
-                    .foregroundStyle(item.isZeroed ? .secondary : .primary)
+                    .foregroundStyle(.primary)
                 Spacer(minLength: 2)
                 Text(item.resetsDaily ? "Today" : "Total")
                     .font(.footnote)
@@ -50,9 +49,6 @@ struct WatchCounterButtonRow: View {
         }
         .onTapGesture(count: 3) {   // Two taps causes too-rapid taps to be a decrement instead of two increments
             store.decrement(id: item.id)
-        }
-        .onLongPressGesture(minimumDuration: 0.5) {
-            store.toggleZero(id: item.id)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.name), count is \(item.displayCount)")

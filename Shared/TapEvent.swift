@@ -3,7 +3,7 @@
 //  TapCounter (Shared)
 //
 //  A single recorded change to a button's count (increment, decrement, or
-//  zero/restore), captured for later charting. Deliberately minimal for
+//  daily reset), captured for later charting. Deliberately minimal for
 //  now: the count *after* the change, when it happened, stored on the button.
 //
 

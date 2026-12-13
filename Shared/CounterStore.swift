@@ -29,7 +29,7 @@ final class CounterStore {
         self.fileURL = URL.documentsDirectory.appendingPathComponent(filename)
 
         loadFromFile()      // Restore buttons list from last-saved file, if any
-        print("CounterStore init, loaded \(buttons.count) buttons from file, v2.1")
+        print("CounterStore init, loaded \(buttons.count) buttons from file, v2.2")
     }
 
     // MARK: - Button management
@@ -47,12 +47,12 @@ final class CounterStore {
     /// synced from the other device while the editor was open are preserved.
     /// Pass nil for `displayCount` to keep the stored count unchanged.
     func editButton(id: UUID, name: String, displayCount: Int?, resetsDaily: Bool,
-                    allowsCountingDown: Bool, allowsNegativeCounts: Bool, allowsZeroingToggle: Bool) {
+                    allowsCountingDown: Bool, allowsNegativeCounts: Bool) {
         guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
         let current = buttons[index]
         buttons[index].update(name: name, tapCount: current.tapCount, displayCount: displayCount ?? current.displayCount,
                               resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown,
-                              allowsNegativeCounts: allowsNegativeCounts, allowsZeroingToggle: allowsZeroingToggle)
+                              allowsNegativeCounts: allowsNegativeCounts)
     }
 
     func deleteButtons(at offsets: IndexSet) {
@@ -85,14 +85,6 @@ final class CounterStore {
         _ = buttons[index].dailyReset()
         buttons[index].decrement()
         print("\nCounterStore decrement, saveAndSync")
-        saveAndSync()
-    }
-
-    func toggleZero(id: UUID) {
-        guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
-        _ = buttons[index].dailyReset()
-        buttons[index].toggleZero()
-        print("\nCounterStore toggleZero, saveAndSync")
         saveAndSync()
     }
 

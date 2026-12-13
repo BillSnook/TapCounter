@@ -11,9 +11,7 @@ app that mirrors the same buttons.
   and a large, prominent count.
 - **Gestures on each button:**
   - **Tap** → increments the count.
-  - **Double tap** → decrements the count.
-  - **Triple tap** → zeroes the count out; triple-tap again to restore the
-    value it had before it was zeroed (alternates each time).
+  - **Triple tap** → decrements the count (if counting down is allowed).
 - **Apple Watch app** — shows the same buttons with the same gestures, kept
   in sync with the iPhone app over WatchConnectivity.
 - **Watch complication** — a small (circular) and medium (rectangular)
@@ -27,7 +25,7 @@ TapCounter/
   README.md                You are here
   project.yml              XcodeGen spec — generates the .xcodeproj
   Shared/                  Code used by both the iOS and watchOS targets
-    CounterButtonItem.swift    the counter model + increment/decrement/zero logic
+    CounterButtonItem.swift    the counter model + increment/decrement/daily-reset logic
     CounterStore.swift         @Observable store, JSON persistence, sync hooks
   TapCounter/               iOS app target
     TapCounterApp.swift
@@ -46,7 +44,7 @@ TapCounter/
     TapCounterWidgetBundle.swift
     TapCounterComplication.swift   circular + rectangular families, static content
     Assets.xcassets/          ComplicationIcon.imageset (copy of the app icon)
-  TapCounterTests/          Unit tests for the counting/zero-restore logic
+  TapCounterTests/          Unit tests for the counting/daily-reset logic
 ```
 
 ## Building the project

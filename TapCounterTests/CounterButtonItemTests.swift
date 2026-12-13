@@ -18,7 +18,6 @@ struct CounterButtonItemTests {
         #expect(item.events.isEmpty)
         #expect(!item.resetsDaily)
         #expect(item.allowsCountingDown)
-        #expect(!item.isZeroed)
     }
 
     @Test func `Encoding then decoding round-trips`() throws {
@@ -47,44 +46,6 @@ struct CounterButtonItemTests {
                                      allowsNegativeCounts: allowsNegativeCounts)
         item.decrement()
         #expect(item.displayCount == expected)
-    }
-
-    @Test func `Toggle zero is ignored when disabled`() {
-        var item = CounterButtonItem(name: "Laps", displayCount: 7)
-        item.toggleZero()
-        #expect(item.displayCount == 7)
-        #expect(!item.isZeroed)
-    }
-
-    @Test func `Toggle zero zeroes then restores`() {
-        var item = CounterButtonItem(name: "Laps", displayCount: 7, allowsZeroingToggle: true)
-
-        item.toggleZero()
-        #expect(item.displayCount == 0)
-        #expect(item.isZeroed)
-        #expect(item.savedValue == 7)
-
-        item.toggleZero()
-        #expect(item.displayCount == 7)
-        #expect(!item.isZeroed)
-    }
-
-    @Test func `Increment while zeroed cancels restore`() {
-        var item = CounterButtonItem(name: "Laps", displayCount: 3, allowsZeroingToggle: true)
-
-        item.toggleZero() // zero -> 0 (saved 3)
-        item.increment()  // 1, and no longer zeroed
-        #expect(item.displayCount == 1)
-        #expect(!item.isZeroed)
-
-        item.toggleZero() // zero again -> 0 (saved 1)
-        #expect(item.displayCount == 0)
-        #expect(item.savedValue == 1)
-        #expect(item.isZeroed)
-
-        item.toggleZero() // restore -> 1
-        #expect(item.displayCount == 1)
-        #expect(!item.isZeroed)
     }
 
     // MARK: - Daily reset

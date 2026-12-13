@@ -20,7 +20,6 @@ struct ButtonEditorView: View {
     @State private var resetsDaily: Bool = false            // If true, count resets each day (at midnight)
     @State private var allowsCountingDown: Bool = false     // If true, counting down is supported
     @State private var allowsNegativeCounts: Bool = false   // If true, counts can go below 0
-    @State private var allowsZeroingToggle: Bool = false    // If true, count resets to 0 or saved previous value
     @FocusState private var nameFieldFocused: Bool
 
     private var isEditing: Bool { item != nil }
@@ -65,11 +64,6 @@ struct ButtonEditorView: View {
                 } footer: {
                     Text("Count may go below zero.")
                 }
-//                Section {
-//                    Toggle("Allows Toggle to zero", isOn: $allowsZeroingToggle)
-//                } footer: {
-//                    Text("Count may be toggled between zero and last value.")
-//                }
             }
             .navigationTitle(isEditing ? "Editing Button" : "Adding Button")
             .navigationBarTitleDisplayMode(.inline)
@@ -90,7 +84,6 @@ struct ButtonEditorView: View {
                     resetsDaily = item.resetsDaily
                     allowsCountingDown = item.allowsCountingDown
                     allowsNegativeCounts = item.allowsNegativeCounts
-                    allowsZeroingToggle = item.allowsZeroingToggle
                 } else {
                     nameFieldFocused = true
                 }
@@ -105,10 +98,10 @@ struct ButtonEditorView: View {
         if let item {
             // Only apply the count if the user changed it, so taps synced in while editing aren't rolled back.
             let changedCount = displayCount == item.displayCount ? nil : displayCount
-            store.editButton(id: item.id, name: trimmedName, displayCount: changedCount, resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown, allowsNegativeCounts: allowsNegativeCounts, allowsZeroingToggle: allowsZeroingToggle)
+            store.editButton(id: item.id, name: trimmedName, displayCount: changedCount, resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown, allowsNegativeCounts: allowsNegativeCounts)
         } else {
             guard !hasExistingName(trimmedName) else { return }  // TODO: Mark name field as duplicate
-            let newButton = CounterButtonItem(name: trimmedName, displayCount: displayCount, resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown, allowsNegativeCounts: allowsNegativeCounts, allowsZeroingToggle: allowsZeroingToggle)
+            let newButton = CounterButtonItem(name: trimmedName, displayCount: displayCount, resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown, allowsNegativeCounts: allowsNegativeCounts)
             store.addButton(newButton)
         }
         store.saveAndSync()

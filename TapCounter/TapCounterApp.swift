@@ -11,13 +11,14 @@ struct TapCounterApp: App {
 
     @State private var store = CounterStore()
     @State private var connectivity: PhoneConnectivityManager?
-    @StateObject var orientationManager = OrientationManager()
+
+    @StateObject var orientationInfo = OrientationManager()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
             .environment(store)
-            .environmentObject(orientationManager)
+            .environmentObject(orientationInfo)
             .onAppear {
                 if connectivity == nil {
                     connectivity = PhoneConnectivityManager(store: store)

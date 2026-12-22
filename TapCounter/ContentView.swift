@@ -10,6 +10,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(CounterStore.self) private var store
+    @EnvironmentObject var orientationInfo: OrientationManager
 
     var body: some View {
         TabView {

@@ -9,7 +9,7 @@ import Foundation
 
 let dateFormatter = DateFormatter()
 
-func formatDate(_ thisDate: Date = Date())-> String {
+func formatDate(_ thisDate: Date = Date()) -> String {
 //    dateFormatter.locale = Locale(identifier: "en_US")
     dateFormatter.setLocalizedDateFormatFromTemplate("EEE h:mm:SSSS")
     return dateFormatter.string(from: thisDate)

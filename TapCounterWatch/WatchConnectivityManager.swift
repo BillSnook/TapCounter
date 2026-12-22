@@ -19,8 +19,8 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
         store.onButtonChanges = { [weak self] buttons in
             self?.send(buttons)
         }
-        store.onStatusChanges = { [weak self] buttons in
-            self?.send(buttons)
+        store.onStatusChanges = { [weak self] status in
+            self?.send(status)
         }
         activate()
     }
@@ -57,7 +57,7 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
             print("Session activated at \(formatDate())")
             send(store.buttons)
         } else {
-            print("Session is \(activationState == .inactive ? "inactive" : "not activated") at \(formatDate())")
+            print("  --  --  Session is \(activationState == .inactive ? "inactive" : "not activated") at \(formatDate())")
         }
     }
 
@@ -67,7 +67,8 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
             DispatchQueue.main.async { [weak self] in
                 self?.store.receivedButtonsUpdate(decoded)
             }
-        } else if let data = applicationContext["status"] as? Data {
+        }
+        if let data = applicationContext["status"] as? Data {
             guard let decoded = try? JSONDecoder().decode(RemoteStatusMessage.self, from: data) else { return }
             DispatchQueue.main.async { [weak self] in
                 self?.store.receivedStatusUpdate(decoded)

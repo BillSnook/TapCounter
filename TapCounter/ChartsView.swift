@@ -15,89 +15,96 @@ func formatMonthDate(_ thisDate: Date = Date())-> String {
     return dateFormatter.string(from: thisDate)
 }
 
-struct eventBin {
-    let date: Date
-    let amount: Int
-}
+//struct eventBin {
+//    let date: Date
+//    let amount: Int
+//}
 
-var eventBins = [eventBin]()
+//let chartDataManager = ChartDataManager.shared
+
+//var eventBins = [eventBin]()
 
 
 struct ChartsView: View {
     @Environment(CounterStore.self) private var store
     @EnvironmentObject var orientationInfo: OrientationManager
 
+    var chartDataManager = ChartDataManager()
+
     var body: some View {
         NavigationStack {
-//            List {
-                if !setupBins(store.buttons) {
-                    Text("Create buttons first to see them here.")
+            List {
+                if chartDataManager.setupWith(store.buttons.first?.events) {
+                    Text("Create buttons with taps first to see them here.")
                         .font(.title)
                         .foregroundStyle(.foreground)
                         .multilineTextAlignment(.center)
                         .listRowBackground(Color.clear)
                 } else {
-                    if orientationInfo.orientation.isPortrait
-//                        && orientationInfo.orientation.isValidInterfaceOrientation
-                    {
-                        ForEach(store.buttons) { button in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("\(button.name)")
-                                    .font(.title2.monospacedDigit())
-//                                    .alignment(.leading)
-                                ForEach(button.events) { event in
-                                    HStack() {
-                                        Text("\(event.displayCount)")
-                                            .font(.headline.monospacedDigit())
-                                        Spacer(minLength: 4)
-                                        Text("\(formatMonthDate(event.timestamp))")
-                                            .font(.headline.monospacedDigit())
-                                    }
-//                                .padding(.vertical, 4)
-                                }
-                            }
-                            .padding(16)
+//                    if orientationInfo.orientation.isPortrait
+////                        && orientationInfo.orientation.isValidInterfaceOrientation
+//                    {
+//                        ForEach(store.buttons) { button in
+//                            VStack(alignment: .leading, spacing: 4) {
+//                                Text("\(button.name)")
+//                                    .font(.title2.monospacedDigit())
+////                                    .alignment(.leading)
+//                                ForEach(button.events) { event in
+//                                    HStack() {
+//                                        Text("\(event.displayCount)")
+//                                            .font(.headline.monospacedDigit())
+//                                        Spacer(minLength: 4)
+//                                        Text("\(formatMonthDate(event.timestamp))")
+//                                            .font(.headline.monospacedDigit())
+//                                    }
+////                                .padding(.vertical, 4)
+//                                }
+//                            }
+//                            .padding(16)
+//                        }
+//                    }
+                    if orientationInfo.orientation.isPortrait {
+                        Chart(chartDataManager.chartDataList, id: \.self) { chartData in
+                            PointMark(
+                                x: .value("Date", chartData.timestamp),
+                                y: .value("Count", chartData.displayCount + 5)
+                            )
                         }
-                    }
-                    Chart([store.buttons.first!]) { button in
-                        ForEach(button.events) { event in
-                            if orientationInfo.orientation.isLandscape {
-                                PointMark(
-                                    x: .value("Date", event.timestamp, unit: .hour),
-                                    y: .value("Count", event.displayCount)
-                               )
-                                .foregroundStyle(.teal.gradient)
-                            } else {
-                                BarMark(
-                                    x: .value("Date", event.timestamp), //, unit: .minute),
-                                    y: .value("Count", event.displayCount)
-                                )
-                                .foregroundStyle(.teal.gradient)
-                            }
+                        .padding(8)
+                        .frame(height: 300)
+                    } else {
+                        Chart(chartDataManager.chartDataList, id: \.self) { chartData in
+                            PointMark(
+                                x: .value("Count", chartData.displayCount + 5),
+                                y: .value("Date", chartData.timestamp)
+                            )
                         }
+                        .padding(8)
+                        .frame(height: 300)
                     }
-                    .padding(10)
+//                    .chartYScale(domain: chartDataManager.earliestTime...chartDataManager.latestTime)
+//                    .chartYAxis(.visible)
                 }
-//            }
-//            .padding(.horizontal, 8)
-//            .navigationTitle("Tap Count Charts")
-        }
-
-        
-    }
-
-    private func setupBins(_ buttonList: [CounterButtonItem]) -> Bool {
-
-        guard !store.buttons.isEmpty else { return false }
-        eventBins = []
-        for button in buttonList {
-            for event in button.events {
-                let eBin = eventBin(date: event.timestamp, amount: event.displayCount)
-                eventBins.append(eBin)
             }
+            .padding(.horizontal, 8)
+            .navigationTitle("Tap Count Charts V5")
+//            onAppear() {
+//                print("ChartsView onAppear for List")
+//                chartDataManager.setupWith(store.buttons.first!.events)
+//            }
         }
-        return true
     }
+
+//    @discardableResult private func setupData(_ buttonList: [CounterButtonItem]) -> Bool {
+//
+//        guard !buttonList.isEmpty else { return false }
+//        guard let button = buttonList.first else { return false }
+//        chartDataManager.setupWith(button.events)
+////        for chartData in chartDataManager.chartDataList {
+////        }
+//        chartDataManager.showChartData()
+//        return true
+//    }
 }
 
 #Preview {

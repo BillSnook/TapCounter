@@ -19,11 +19,10 @@ final class CounterStore {
     /// Set by the platform layer (PhoneConnectivityManager / WatchConnectivityManager)
     /// to push local changes out to the paired device. Not called when a
     /// change originated from `receivedButtonsUpdate`, to avoid sync loops.
-    var onButtonChanges: (([CounterButtonItem]) -> Void)?
-    var onStatusChanges: ((RemoteStatusMessage) -> Void)?
+    @ObservationIgnored var onButtonChanges: (([CounterButtonItem]) -> Void)?
+    @ObservationIgnored var onStatusChanges: ((RemoteStatusMessage) -> Void)?
 
-    private let fileURL: URL            // Save file address
-//    private var doNotSync = false
+    @ObservationIgnored private let fileURL: URL            // Save file address
 
     init(filename: String = "counters.json") {
         self.fileURL = URL.documentsDirectory.appendingPathComponent(filename)
@@ -98,10 +97,10 @@ final class CounterStore {
     }
 
     func showButtonEvents(_ button: CounterButtonItem, _ showEventListToo: Bool = true) {
-        print("    showButtonEvents, button '\(button.name)' has \(button.tapCount) - \(button.displayCount) (tapCount - displayCount)")
+        print("    showButtonEvents, button '\(button.name)' has \(button.tapCount) : \(button.displayCount) (tapCount : displayCount)")
         guard showEventListToo else { return }
         for event in button.events {
-            print("      showButtonEvents: \(event.tapCount) - \(event.displayCount) at \(formatDate(event.timestamp))")
+            print("      showButtonEvents: \(event.tapCount) : \(event.displayCount) at \(formatDate(event.timestamp))")
         }
     }
 
@@ -222,7 +221,7 @@ final class CounterStore {
                                         updatedEventArray.append(lastEntry)
                                         runningDisplayCount = 0
                                     case 0:
-                                        print("Tap event unsaved value \(lastEntry.tapCount), display \(lastEntry.displayCount),  toggle?")
+                                        print("Tap event unsaved value \(lastEntry.tapCount), display \(lastEntry.displayCount)?")
                                     case 1:
                                         print("Tap event increment")
                                         updatedEventArray.append(lastEntry)
@@ -232,7 +231,7 @@ final class CounterStore {
                                         updatedEventArray.append(lastEntry)
                                         runningDisplayCount -= 1
                                     default:
-                                        print("Tap event saved value \(lastEntry.tapCount), display \(lastEntry.displayCount), untoggle")
+                                        print("Tap event saved value \(lastEntry.tapCount), display \(lastEntry.displayCount)")
                                         runningDisplayCount += lastEntry.tapCount
                                     }
                                 }
@@ -304,8 +303,8 @@ final class CounterStore {
             saveAndSync()
         } else {
             print("CounterStore checkEvents, no event list change occurred")
-            showButtons()
-            saveToFile()
+//            showButtons()
+//            saveToFile()
         }
     }
 

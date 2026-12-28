@@ -9,12 +9,6 @@
 import SwiftUI
 import Charts
 
-//func formatMonthDate(_ thisDate: Date = Date())-> String {
-//    dateFormatter.locale = Locale(identifier: "en_US")
-//    dateFormatter.setLocalizedDateFormatFromTemplate("MM/dd EEE h:mm:SS")
-//    return dateFormatter.string(from: thisDate)
-//}
-
 struct ChartsView: View {
     @Environment(CounterStore.self) private var store
     @EnvironmentObject var orientationInfo: OrientationManager
@@ -34,25 +28,13 @@ struct ChartsView: View {
                         .multilineTextAlignment(.center)
                         .listRowBackground(Color.clear)
                 } else {
-                    Chart {
-                        ForEach(chartDataManager.chartDataDays[0], id: \.self) { chartData in
-                            LineMark(
-                                x: .value("Count", chartData.displayCount),
-                                y: .value("Hour", chartData.hourTime)
-                            )
-                            .foregroundStyle(by: .value("Day", String(chartData.dayIndex)))
-                        }
+                    Chart(chartDataManager.chartDataDays[0], id: \.self) { chartData in
+                        LineMark(
+                            x: .value("Count", chartData.displayCount),
+                            y: .value("Hour", chartData.hourTime)
+                        )
+                        .foregroundStyle(by: .value("Day", String(chartData.dayIndex)))
                     }
-//                    Chart(chartDataManager.chartDataDays[0], id: \.self) { chartData in
-////                        ForEach(chartDataList, id: \.self) { chartData in
-//                            PointMark(
-//                                x: .value("Count", chartData.displayCount),
-//                                y: .value("Hour", chartData.hourTime)
-//                            )
-////                            .symbol(by: .value("Day", chartData.dayIndex))
-////                            .foregroundStyle(by: .value("Day", chartData.dayIndex))
-////                        }
-//                    }
                     .padding(4)
                     .frame(height: chartHeight())
                     .chartYScale(domain: limitMarks())

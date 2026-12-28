@@ -41,12 +41,12 @@ class ChartDataManager {
     }
 
 
-    init() {
-//        print("ChartDataManager init")
-        for _ in 0...6 {
-            chartDataDays.append([ChartData]())
-        }
-    }
+//    init() {
+////        print("ChartDataManager init")
+//        for _ in 0...6 {
+//            chartDataDays.append([ChartData]())
+//        }
+//    }
 
     @discardableResult func setupWith(_ tapsOpt: [TapEvent]?) -> Bool {
         print("ChartDataManager setupWith [TapEvent]")
@@ -82,11 +82,9 @@ class ChartDataManager {
                 }
                 let tapHourPlus = Double(tapHour) + ( Double(calendar.component(.minute, from: tapTime)) / 60.0 )    // x / 60 -- x : 0 ..< 60 == 0.0 ..< 1.0
                 chartDataDays[0].append(ChartData(tap.displayCount, tapHourPlus, daysBack))
-//                updateLists(ChartData(tap.displayCount, tapHourPlus, daysBack))
             }
         }
 
-//        chartDataDays = tempChartList // .sorted {$0.hourTime < $1.hourTime}
         showChartData()
         return !isEmpty
     }
@@ -108,19 +106,6 @@ class ChartDataManager {
 //        }
 //        chartDataList = existingData.sorted {$0.timestamp < $1.timestamp}
 //        showChartData()
-//    }
-
-//    private func updateLists(_ newChartData: ChartData) {
-//        let daysBack = newChartData.dayIndex
-//        for var chartDataList in chartDataDays {
-//            if let chartData = chartDataList.first {
-//
-//            }
-//            if chartDataDay.first?.dayIndex == index {
-//                chartDataList = chartDataDay
-//            }
-//        }
-//
 //    }
 
     func showChartData() {

@@ -54,7 +54,7 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         if activationState == .activated {
-            print("Session activated at \(formatDate())")
+            print("Session activated sending \(store.buttons.count) store.buttons to Phone at \(formatDate())")
             send(store.buttons)
         } else {
             print("  --  --  Session is \(activationState == .inactive ? "inactive" : "not activated") at \(formatDate())")

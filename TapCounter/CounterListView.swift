@@ -33,7 +33,7 @@ struct CounterListView: View {
                                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                                     .swipeActions(edge: .trailing) {
                                         Button(role: .destructive) {
-                                            delete(item)
+                                            delete(item.id)
                                         } label: {
                                             Label("Delete", systemImage: "trash")
                                         }
@@ -82,8 +82,8 @@ struct CounterListView: View {
         }
     }
 
-    private func delete(_ item: CounterButtonItem) {
-        if let index = store.buttons.firstIndex(where: { $0.id == item.id }) {
+    private func delete(_ id: UUID) {
+        if let index = store.matchButton( id ) {
             store.deleteButtons(at: IndexSet(integer: index))
         }
     }

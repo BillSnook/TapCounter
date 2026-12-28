@@ -38,7 +38,7 @@ final class CounterStore {
     }
 
     func updateButton(_ item: CounterButtonItem) {
-        guard let index = buttons.firstIndex(where: { $0.id == item.id }) else { return }
+        guard let index = matchButton( item.id ) else { return }
         buttons[index] = item
     }
 
@@ -47,7 +47,7 @@ final class CounterStore {
     /// Pass nil for `displayCount` to keep the stored count unchanged.
     func editButton(id: UUID, name: String, displayCount: Int?, resetsDaily: Bool,
                     allowsCountingDown: Bool, allowsNegativeCounts: Bool) {
-        guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = matchButton( id ) else { return }
         let current = buttons[index]
         buttons[index].update(name: name, tapCount: current.tapCount, displayCount: displayCount ?? current.displayCount,
                               resetsDaily: resetsDaily, allowsCountingDown: allowsCountingDown,
@@ -66,13 +66,17 @@ final class CounterStore {
         saveAndSync()
     }
 
-    
+    func matchButton(_ id: UUID) -> Int? {
+        return buttons.firstIndex(where: { $0.id == id })
+    }
+
+
 // MARK: - Tap management
     // Each tap first applies any pending daily reset, so the first tap after midnight
     // starts the new day even if checkEvents() hasn't run since (app stayed active).
 
     func increment(id: UUID) {
-        guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = matchButton( id ) else { return }
         _ = buttons[index].dailyReset()
         buttons[index].increment()
         print("\nCounterStore increment, saveAndSync")
@@ -80,7 +84,7 @@ final class CounterStore {
     }
 
     func decrement(id: UUID) {
-        guard let index = buttons.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = matchButton( id ) else { return }
         _ = buttons[index].dailyReset()
         buttons[index].decrement()
         print("\nCounterStore decrement, saveAndSync")
@@ -88,7 +92,6 @@ final class CounterStore {
     }
 
     // MARK: - Debug display methods
-/* */   /// Display select button data
     func showTapEvents(_ events: [TapEvent], _ title: String = "") {
         if !title.isEmpty { print("    showTapEvents, \(title)") }
         for event in events {
@@ -111,12 +114,6 @@ final class CounterStore {
         }
     }
 
-/* */
-
-    func matchButton(_ button: CounterButtonItem) -> Int? {
-        return buttons.firstIndex(where: { $0.id == button.id })
-    }
-
 
     // MARK: - Remote sync
 
@@ -137,7 +134,6 @@ final class CounterStore {
         guard remoteButtons != buttons else { return }  // Skip if no changes
 //#if os(iOS)         // Only align button event logs if on iPhone side, to avoid race conditions
 //        collateEvents(remoteButtons)
-
 //#else
         buttons = remoteButtons
 //#endif
@@ -145,17 +141,16 @@ final class CounterStore {
    }
 
     func collateEvents(_ remoteButtons: [CounterButtonItem]) {
-//        guard !remoteButtons.isEmpty else {
-//            // This could be a signal that the watch has just started and needs data from us
-//            print(" CounterStore collateEvents remote has no buttons which may signal it has just started up - or is an error")
-//            return
-//        }
+        guard !remoteButtons.isEmpty else {
+            // This could be a signal that the watch has just started and needs data from us
+            print(" CounterStore collateEvents remote has no buttons which may signal it has just started up - or is an error")
+            return
+        }
         var updateWatch = false
         for watchButton in remoteButtons {
             print("  CounterStore collateEvents remote '\(watchButton.name)' : \(watchButton.displayCount) has \(watchButton.events.count) events")
             showButtonEvents(watchButton)
-            if let index = buttons.firstIndex(where: { $0.id == watchButton.id }) {   // Get local index of matching button, if any
-
+            if let index = matchButton( watchButton.id ) {   // Get local index of matching button, if any
                 var localButton = buttons[index]
                 print("  CounterStore collateEvents local  '\(localButton.name)' : \(localButton.displayCount) has \(localButton.events.count) events")
                 showButtonEvents(localButton)
@@ -298,8 +293,8 @@ final class CounterStore {
         let someReset = checkDailyResets(syncIfSet: false)
         let someCleared = clearExpiredEvents(syncIfSet: false)
         if someReset || someCleared {
-            print("CounterStore checkEvents, event list change occurred, save and sync events")
             showButtons()
+            print("CounterStore checkEvents, event list change occurred, save and sync now")
             saveAndSync()
         } else {
             print("CounterStore checkEvents, no event list change occurred")

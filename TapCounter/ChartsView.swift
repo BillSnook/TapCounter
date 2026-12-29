@@ -28,7 +28,6 @@ struct ChartsView: View {
                         .font(.title)
                         .foregroundStyle(.foreground)
                         .multilineTextAlignment(.center)
-//                        .listRowBackground(Color.clear)
                 } else {
                     Text("Tap Counter Taps and Times")
                         .font(.subheadline)
@@ -41,10 +40,13 @@ struct ChartsView: View {
                             y: .value("Hour", chartData.hourTime)
                         )
                         .foregroundStyle(by: .value("Day", legends[chartData.dayIndex]))
+                        PointMark(
+                            x: .value("Count", chartData.displayCount),
+                            y: .value("Hour", chartData.hourTime)
+                        )
+                        .foregroundStyle(by: .value("Day", legends[chartData.dayIndex]))
                     }
                     .padding(4)
-//                    .frame(height: chartHeight())
-//                    .background(.purple)
                     .chartXScale(domain: limitXMarks())
                     .chartXAxis {       // X-Axis: Display marks every second count
                         AxisMarks(values: evenXMarks()) { value in
@@ -95,9 +97,6 @@ struct ChartsView: View {
                 }
             }
             .padding(8)
-//            .scrollContentBackground(.hidden)
-//            .background(.red)
-//            .navigationTitle("Tap Count Charts")
             .onAppear() {
                 print("ChartsView onAppear for VStack, data gets set here")
                 chartDataManager.setupWith(store.buttons.first?.events)

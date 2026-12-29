@@ -82,6 +82,11 @@ struct CounterListView: View {
         }
     }
 
+
+    init() {
+        print("CounterListView init")
+    }
+
     private func delete(_ id: UUID) {
         if let index = store.matchButton( id ) {
             store.deleteButtons(at: IndexSet(integer: index))

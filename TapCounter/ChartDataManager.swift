@@ -35,18 +35,12 @@ class ChartDataManager {
 
     @ObservationIgnored var earliestHour = 24
     @ObservationIgnored var latestHour = 0
+    @ObservationIgnored var highestCount = 0
 
-    var isEmpty: Bool  {
+    @ObservationIgnored var isEmpty: Bool  {
         return chartDataDays.isEmpty
     }
 
-
-//    init() {
-////        print("ChartDataManager init")
-//        for _ in 0...6 {
-//            chartDataDays.append([ChartData]())
-//        }
-//    }
 
     @discardableResult func setupWith(_ tapsOpt: [TapEvent]?) -> Bool {
         print("ChartDataManager setupWith [TapEvent]")
@@ -79,6 +73,9 @@ class ChartDataManager {
                 }
                 if latestHour < tapHour {
                     latestHour = tapHour
+                }
+                if highestCount < tap.displayCount {
+                    highestCount = tap.displayCount
                 }
                 let tapHourPlus = Double(tapHour) + ( Double(calendar.component(.minute, from: tapTime)) / 60.0 )    // x / 60 -- x : 0 ..< 60 == 0.0 ..< 1.0
                 chartDataDays[0].append(ChartData(tap.displayCount, tapHourPlus, daysBack))

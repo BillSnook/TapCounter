@@ -23,7 +23,6 @@ struct ChartData: Codable, Hashable {
 }
 
 typealias ChartDataList = [ChartData]
-typealias ChartDataDays = [ChartDataList]
 
 
 @Observable
@@ -31,41 +30,43 @@ class ChartDataManager {
 
     static let shared = ChartDataManager()
 
-    var chartDataDays: ChartDataDays = []
+    var chartDataList: ChartDataList = []
 
+    @ObservationIgnored var buttonName = ""
     @ObservationIgnored var earliestHour = 24
     @ObservationIgnored var latestHour = 0
     @ObservationIgnored var highestCount = 0
 
     @ObservationIgnored var isEmpty: Bool  {
-        return chartDataDays.isEmpty
+        return chartDataList.isEmpty
     }
 
 
-    @discardableResult func setupWith(_ tapsOpt: [TapEvent]?) -> Bool {
-        print("ChartDataManager setupWith [TapEvent]")
-        for _ in 0...6 {
-            chartDataDays.append([ChartData]())
+    @discardableResult func setupWith(_ button: CounterButtonItem?) -> Bool {
+        guard let tapButton = button else {
+            print("ChartDataManager setup fails - no button")
+            return false
         }
+        buttonName = tapButton.name
+        let events = tapButton.events
+        guard !events.isEmpty else {
+            print("ChartDataManager setup fails - empty taps, events from \(buttonName) button")
+            return false
+        }
+        print("ChartDataManager for \(buttonName) setupWith [TapEvent]")
+        chartDataList = []
         earliestHour = 24
         latestHour = 0
-        guard let taps = tapsOpt else {
-            print("ChartDataManager setup fails - no taps")
-            return false
-        }
-        guard !taps.isEmpty else {
-            print("ChartDataManager setup fails - empty taps, TapEvent input array")
-            return false
-        }
+        highestCount = 0
         let calendar = Calendar.current
         let startOfToday = calendar.startOfDay(for: .now)
-        for tap in taps {
+        for tap in events {
             if 0 != tap.displayCount {
                 let tapTime = tap.timestamp
                 // Whole calendar days between the tap's day and today; correct across month/year boundaries.
                 guard let daysBack = calendar.dateComponents([.day], from: calendar.startOfDay(for: tapTime), to: startOfToday).day,
                       (0...6).contains(daysBack) else {
-                    continue    // Skip taps older than 6 days (or in the future)
+                    continue    // Skip events older than 6 days (or in the future)
                 }
                 let tapHour = calendar.component(.hour, from: tapTime)
                 if earliestHour > tapHour {
@@ -78,7 +79,7 @@ class ChartDataManager {
                     highestCount = tap.displayCount
                 }
                 let tapHourPlus = Double(tapHour) + ( Double(calendar.component(.minute, from: tapTime)) / 60.0 )    // x / 60 -- x : 0 ..< 60 == 0.0 ..< 1.0
-                chartDataDays[0].append(ChartData(tap.displayCount, tapHourPlus, daysBack))
+                chartDataList.append(ChartData(tap.displayCount, tapHourPlus, daysBack))
             }
         }
 
@@ -106,18 +107,14 @@ class ChartDataManager {
 //    }
 
     func showChartData() {
-        guard !chartDataDays.isEmpty else {
+        guard !chartDataList.isEmpty else {
             print("chartDataList is Empty")
             return
         }
-        for i in 0...0 {
-            print("\n  chartDataDays \(i)")
-            let chartDataList = chartDataDays.first!
-            for chartData in chartDataList {
-                print("chartData(\(chartData.dayIndex)): \(chartData.displayCount) : \(chartData.hourTime)")
-            }
+        print("\nchartData for \(buttonName), earliest hour: \(earliestHour), latest hour: \(latestHour), highest count \(highestCount)")
+        for chartData in chartDataList {
+            print(" chartData(\(chartData.dayIndex)): \(chartData.displayCount) : \(chartData.hourTime)")
         }
-        print("  Earliest hour: \(earliestHour), Latest hour: \(latestHour)")
     }
 
 }

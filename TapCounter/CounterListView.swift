@@ -54,17 +54,23 @@ struct CounterListView: View {
                         } footer: {
                             Text("Tap to count up. Triple tap to count down, if enabled. Swipe right to edit. Swipe left to delete. Long press to re-order list.")
                         }
-                        .frame(maxWidth: 400)
+ //                       .frame(maxWidth: 400)
                     }
                 }
             }
             .navigationTitle("Tap Counter")
             .toolbar {
-//                ToolbarItem(placement: .navigationBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
 //                    if store.buttons.count > 1 {    // Only change order of (move) buttons if more than 1
 //                        EditButton()
 //                    }
-//                }
+                    Button {
+                        print("New button")
+                    } label: {
+                        Label("Print", systemImage: "info")
+                    }
+                    .tint(.blue)
+}
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         isPresentingNewButtonEditor = true

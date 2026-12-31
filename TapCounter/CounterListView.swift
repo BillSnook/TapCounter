@@ -69,8 +69,7 @@ struct CounterListView: View {
                     } label: {
                         Label("Print", systemImage: "info")
                     }
-                    .tint(.blue)
-}
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         isPresentingNewButtonEditor = true

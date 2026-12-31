@@ -38,6 +38,7 @@ struct Day7Chart: View {
             .foregroundStyle(.black)
         }
 //        .padding(4)
+
         .chartXScale(domain: limitXMarks())
         .chartXAxis {       // X-Axis: Display marks every second count
             AxisMarks(values: evenXMarks()) { value in
@@ -51,6 +52,7 @@ struct Day7Chart: View {
                 }
             }
         }
+
         .chartYScale(domain: limitYMarks())
         .chartYAxis {       // Y-Axis: Display marks every other hour
             AxisMarks(values: evenYMarks()) { value in
@@ -76,15 +78,17 @@ struct Day7Chart: View {
                 AxisTick()
             }
         }
+
         .chartForegroundStyleScale([
             legends[0]: .blue,
             legends[1]: .green.opacity(0.4),
             legends[2]: .yellow.opacity(0.3),
-            legends[3]: .purple.opacity(0.25),
-            legends[4]: .orange.opacity(0.2),
-            legends[5]: .red.opacity(0.15),
-            legends[6]: .brown.opacity(0.1)
+            legends[3]: .orange.opacity(0.25),
+            legends[4]: .purple.opacity(0.2),
+            legends[5]: .red.opacity(0.25),
+            legends[6]: .brown.opacity(0.2)
         ])
+
         .onAppear() {
             print("ChartsView onAppear for Chart, data gets set here")
             chartDataManager.setupWith(store.buttons.first)

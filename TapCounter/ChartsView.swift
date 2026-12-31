@@ -21,8 +21,8 @@ struct ChartsView: View {
     var body: some View {
         NavigationStack {
             VStack {
-                if store.buttons.isEmpty {      //chart.setupWith(store.buttons.first?.events) {
-                    Text("Create buttons with taps first to see them here.")
+                if store.buttons.isEmpty {
+                    Text("Create buttons in the app to see them here.")
                         .font(.title)
                         .foregroundStyle(.foreground)
                         .multilineTextAlignment(.center)
@@ -37,14 +37,6 @@ struct ChartsView: View {
 
     init() {
         print("ChartsView init")
-    }
-
-    private func chartHeight() -> CGFloat {
-        if orientationInfo.orientation.isLandscape {
-            return 190
-        } else {
-            return 500
-        }
     }
 }
 

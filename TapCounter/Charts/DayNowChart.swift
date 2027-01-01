@@ -24,11 +24,10 @@ struct DayNowChart: View {
     let legends = ["Today", "Yesterday", "2", "3", "4", "5", "6 days ago"]
 
     var body: some View {
-        Text("Tap Count vs Time-of-day for \(chartDataManager.buttonName)")
+        Text("Tap Counts vs Time-of-day for \(chartDataManager.buttonName)")
             .font(.subheadline)
             .foregroundStyle(.foreground)
             .multilineTextAlignment(.center)
-            .padding(0)
         Chart(chartDataManager.chartDataList, id: \.self) { chartData in
             LineMark(
                 x: .value("Count", chartData.displayCount),
@@ -65,9 +64,9 @@ struct DayNowChart: View {
                         case 0, 24:
                             AxisValueLabel("Midnight")
                         case 1..<12:
-                            AxisValueLabel(String(hour))
+                            AxisValueLabel(String(hour) + " am")
                         default:    // 13..<24
-                            AxisValueLabel(String(hour - 12))
+                            AxisValueLabel(String(hour - 12) + " pm")
                     }
                 }
             }
@@ -80,19 +79,25 @@ struct DayNowChart: View {
                 AxisTick()
             }
         }
+
         .chartForegroundStyleScale([
             legends[0]: .blue,
-            legends[1]: .green.opacity(0.4),
-            legends[2]: .yellow.opacity(0.3),
-            legends[3]: .purple.opacity(0.25),
-            legends[4]: .orange.opacity(0.2),
-            legends[5]: .red.opacity(0.15),
-            legends[6]: .brown.opacity(0.1)
+            legends[1]: .cyan.opacity(0.8),
+            legends[2]: .green.opacity(0.4),
+            legends[3]: .yellow.opacity(0.5),
+            legends[4]: .red.opacity(0.3),
+            legends[5]: .brown.opacity(0.4),
+            legends[6]: .purple.opacity(0.2)
         ])
+
         .onAppear() {
             print("ChartsView onAppear for Chart, data gets set here")
             chartDataManager.setupWith(store.buttons[1])
         }
+    }
+
+    init() {
+        print("DayNowChart init")
     }
 
     private func limitXMarks() -> ClosedRange<Int> {

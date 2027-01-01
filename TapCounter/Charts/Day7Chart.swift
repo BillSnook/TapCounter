@@ -11,7 +11,7 @@ import Charts
 struct Day7Chart: View {
     @Environment(CounterStore.self) private var store
 
-    @State var chartDataManager = ChartDataManager.shared
+    var chartDataManager = ChartDataManager.shared
 
     let legends = ["Today", "Yesterday", "2", "3", "4", "5", "6 days ago"]
 
@@ -21,23 +21,25 @@ struct Day7Chart: View {
             .foregroundStyle(.foreground)
             .multilineTextAlignment(.center)
             .padding(0)
-        Chart(chartDataManager.chartDataList, id: \.self) { chartData in
-            LineMark(
-                x: .value("Count", chartData.displayCount),
-                y: .value("Hour", chartData.hourTime)
-            )
-            .foregroundStyle(by: .value("Day", legends[chartData.dayIndex]))
-            PointMark(
-                x: .value("Count", chartData.displayCount),
-                y: .value("Hour", chartData.hourTime)
-            )
-            .foregroundStyle(by: .value("Day", legends[chartData.dayIndex]))
+
+        Chart {
+            ForEach(chartDataManager.chartDataList, id: \.self) { chartData in
+                LineMark(
+                    x: .value("Count", chartData.displayCount),
+                    y: .value("Hour", chartData.hourTime)
+                )
+                .foregroundStyle(by: .value("Day", legends[chartData.dayIndex]))
+                PointMark(
+                    x: .value("Count", chartData.displayCount),
+                    y: .value("Hour", chartData.hourTime)
+                )
+                .foregroundStyle(by: .value("Day", legends[chartData.dayIndex]))
+            }
             RuleMark(
-                y: .value("MeetingHour", 5)
+                y: .value("MeetingHour", 16.33)
             )
-            .foregroundStyle(.black)
+            .foregroundStyle(.green.opacity(0.3))
         }
-//        .padding(4)
 
         .chartXScale(domain: limitXMarks())
         .chartXAxis {       // X-Axis: Display marks every second count
@@ -63,9 +65,9 @@ struct Day7Chart: View {
                         case 0, 24:
                             AxisValueLabel("Midnight")
                         case 1..<12:
-                            AxisValueLabel(String(hour))
+                            AxisValueLabel(String(hour) + " am")
                         default:    // 13..<24
-                            AxisValueLabel(String(hour - 12))
+                            AxisValueLabel(String(hour - 12) + " pm")
                     }
                 }
             }
@@ -81,18 +83,22 @@ struct Day7Chart: View {
 
         .chartForegroundStyleScale([
             legends[0]: .blue,
-            legends[1]: .green.opacity(0.4),
-            legends[2]: .yellow.opacity(0.3),
-            legends[3]: .orange.opacity(0.25),
-            legends[4]: .purple.opacity(0.2),
-            legends[5]: .red.opacity(0.25),
-            legends[6]: .brown.opacity(0.2)
+            legends[1]: .cyan.opacity(0.8),
+            legends[2]: .green.opacity(0.4),
+            legends[3]: .yellow.opacity(0.5),
+            legends[4]: .red.opacity(0.3),
+            legends[5]: .brown.opacity(0.4),
+            legends[6]: .purple.opacity(0.2)
         ])
 
         .onAppear() {
             print("ChartsView onAppear for Chart, data gets set here")
             chartDataManager.setupWith(store.buttons.first)
         }
+    }
+
+    init() {
+        print("Day7Chart init")
     }
 
     private func limitXMarks() -> ClosedRange<Int> {
